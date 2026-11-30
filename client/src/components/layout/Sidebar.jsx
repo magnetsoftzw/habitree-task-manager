@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import {
-    LayoutDashboard, ListChecks, Folder, Route, CalendarDays, Settings, LogOut, Menu, Moon, Sun, X,
+    LayoutDashboard, ListChecks, Folder, Route, CalendarDays, Settings, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X,
 } from 'lucide-react';
-import { useTheme } from '../../theme/ThemeContext';
 import BrandMark from '../ui/BrandMark';
 import { colorFor } from '../../utils/Colors';
 import './Sidebar.css';
@@ -17,11 +16,10 @@ const AnalyticsIcon = (props) => (
     </svg>
 );
 
-const Sidebar = ({ user, counts = {}, projects = [], onLogout }) => {
+const Sidebar = ({ user, counts = {}, projects = [], onLogout, collapsed = false, onToggleCollapse }) => {
     const [open, setOpen] = useState(false);
     const close = () => setOpen(false);
-    const { theme, toggle } = useTheme();
-    const isDark = theme === 'dark';
+    const tip = (label) => (collapsed ? { title: label, 'aria-label': label } : {});
 
     const nav = [
         { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -35,9 +33,9 @@ const Sidebar = ({ user, counts = {}, projects = [], onLogout }) => {
     const initial = (user?.username || '?').charAt(0).toUpperCase();
 
     return (
-        <nav className={`sidebar ${open ? 'is-open' : ''}`} aria-label="Main">
+        <nav className={`sidebar ${open ? 'is-open' : ''} ${collapsed ? 'is-collapsed' : ''}`} aria-label="Main">
             <div className="sidebar-top">
-                <Link to="/" className="sidebar-brand" onClick={close}>
+                <Link to="/" className="sidebar-brand" onClick={close} {...tip('Habitree home')}>
                     <span className="sidebar-logo">
                         <BrandMark />
                     </span>
@@ -46,12 +44,13 @@ const Sidebar = ({ user, counts = {}, projects = [], onLogout }) => {
                 <span className="sidebar-top-actions">
                     <button
                         type="button"
-                        className="sidebar-theme-btn"
-                        aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                        title={isDark ? 'Light theme' : 'Dark theme'}
-                        onClick={toggle}
+                        className="sidebar-collapse-btn"
+                        aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
+                        aria-expanded={!collapsed}
+                        title={collapsed ? 'Show sidebar' : 'Hide sidebar'}
+                        onClick={onToggleCollapse}
                     >
-                        {isDark ? <Sun size={18} /> : <Moon size={18} />}
+                        {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
                     </button>
                 <button
                     type="button"
@@ -71,7 +70,7 @@ const Sidebar = ({ user, counts = {}, projects = [], onLogout }) => {
                     {nav.map((item) => {
                         const Icon = item.icon;
                         return (
-                            <NavLink key={item.to} to={item.to} end={item.end} className="sidebar-link" onClick={close}>
+                            <NavLink key={item.to} to={item.to} end={item.end} className="sidebar-link" onClick={close} {...tip(item.label)}>
                                 <Icon size={18} strokeWidth={2} aria-hidden="true" />
                                 <span className="sidebar-link-label">{item.label}</span>
                                 <span className="sidebar-count">{item.count || ''}</span>
@@ -80,7 +79,7 @@ const Sidebar = ({ user, counts = {}, projects = [], onLogout }) => {
                     })}
                 </div>
 
-                {projects.length > 0 && (
+                {projects.length > 0 && !collapsed && (
                     <div className="sidebar-section">
                         <span className="sidebar-overline">Projects</span>
                         {projects.map((p) => (
@@ -93,12 +92,12 @@ const Sidebar = ({ user, counts = {}, projects = [], onLogout }) => {
                 )}
 
                 <div className="sidebar-footer">
-                    <NavLink to="/settings" className="sidebar-link" onClick={close}>
+                    <NavLink to="/settings" className="sidebar-link" onClick={close} {...tip('Settings')}>
                         <Settings size={18} strokeWidth={2} aria-hidden="true" />
-                        Settings
+                        <span className="sidebar-link-label">Settings</span>
                     </NavLink>
                     <div className="sidebar-user">
-                        <div className="sidebar-avatar" aria-hidden="true">{initial}</div>
+                        <div className="sidebar-avatar" aria-hidden="true" title={collapsed ? user?.username : undefined}>{initial}</div>
                         <div className="sidebar-user-text">
                             <span className="sidebar-user-name">{user?.username || '—'}</span>
                             <span className="sidebar-user-role">{user?.role || ''}</span>

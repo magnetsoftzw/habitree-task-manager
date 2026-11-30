@@ -4,6 +4,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useTheme } from '../theme/ThemeProvider';
 import TabBar from '../components/navigation/TabBar';
+import { useLayout } from '../utils/Responsive';
 
 import LoginScreen from '../screens/auth/LoginScreen';
 import RegisterScreen from '../screens/auth/RegisterScreen';
@@ -33,8 +34,9 @@ function ProjectsNavigator() {
 }
 
 function MainTabs() {
+  const { rail } = useLayout();
   return (
-    <Tabs.Navigator tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
+    <Tabs.Navigator tabBar={(props) => <TabBar {...props} vertical={rail} />} screenOptions={{ headerShown: false, tabBarPosition: rail ? 'left' : 'bottom' }}>
       <Tabs.Screen name="Today" component={TodayScreen} />
       <Tabs.Screen name="Tasks" component={TasksScreen} />
       <Tabs.Screen name="Projects" component={ProjectsNavigator} />

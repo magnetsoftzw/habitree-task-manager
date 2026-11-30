@@ -175,7 +175,7 @@ export default function RoadmapEditorScreen({ route, navigation }) {
   const followers = selected ? edges.filter((e) => e.source === selected.id) : [];
 
   return (
-    <Screen background={colors.surface} edges={['top']}>
+    <Screen background={colors.surface} edges={['top']} maxWidth={null}>
       <BackHeader
         title={roadmap.skillName}
         subtitle={`${saving ? 'Saving…' : 'Saved'} · ${nodes.length} task${nodes.length === 1 ? '' : 's'} · ${edges.length} link${edges.length === 1 ? '' : 's'}`}

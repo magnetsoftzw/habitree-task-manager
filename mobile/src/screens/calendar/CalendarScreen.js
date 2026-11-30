@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
+import { WIDE_WIDTH, useLayout } from '../../utils/Responsive';
 import { radius } from '../../theme/Tokens';
 import AppText from '../../components/ui/AppText';
 import { Button, IconButton } from '../../components/ui/Controls';
@@ -19,6 +20,9 @@ const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const monthKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
 export default function CalendarScreen({ navigation }) {
+  const { wide, landscape } = useLayout();
+  const split = wide || landscape;
+  const MonthWrap = split ? ScrollView : View;
   const dispatch = useDispatch();
   const { colors } = useTheme();
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
@@ -59,7 +63,7 @@ export default function CalendarScreen({ navigation }) {
   const sorted = entries || [];
 
   return (
-    <Screen>
+    <Screen maxWidth={WIDE_WIDTH}>
       <BackHeader title={monthTitle(month)} onBack={() => navigation.goBack()} backLabel="Back to today">
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <IconButton icon={ChevronLeft} label="Previous month" onPress={() => shift(-1)} />
@@ -67,6 +71,8 @@ export default function CalendarScreen({ navigation }) {
         </View>
       </BackHeader>
 
+      <View style={{ flex: 1, flexDirection: split ? 'row' : 'column' }}>
+      <MonthWrap style={split ? { flex: 1 } : undefined}>
       <View accessibilityLabel={monthTitle(month)} style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
         <View importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', paddingVertical: 4 }}>
           {WEEKDAYS.map((w, i) => <AppText key={i} variant="tinyStrong" tone="muted" style={{ flex: 1, textAlign: 'center' }}>{w}</AppText>)}
@@ -102,8 +108,12 @@ export default function CalendarScreen({ navigation }) {
           })}
         </View>
       </View>
+      </MonthWrap>
 
-      <View style={{ flex: 1, backgroundColor: colors.surface, borderTopWidth: 1, borderColor: colors.border, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }}>
+      <View style={split
+        ? { flex: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sheet, marginRight: 12, marginBottom: 12 }
+        : { flex: 1, backgroundColor: colors.surface, borderTopWidth: 1, borderColor: colors.border, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet }}
+      >
         <ScrollBody contentStyle={{ paddingTop: 18 }} gap={12}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <AppText variant="h2" accessibilityRole="header" style={{ fontSize: 18 }}>{dayTitle(selDate)}</AppText>
@@ -126,6 +136,7 @@ export default function CalendarScreen({ navigation }) {
           )}
           {selected >= today && <Button label="Plan this day" onPress={() => setPlanning(true)} />}
         </ScrollBody>
+      </View>
       </View>
 
       <PlanSheet

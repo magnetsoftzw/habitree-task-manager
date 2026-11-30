@@ -14,7 +14,7 @@ export default function AuthLayout({ title, subtitle, children }) {
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <View style={{ backgroundColor: colors.dark }}>
             <SafeAreaView edges={['top']}>
-              <View style={{ paddingTop: 40, paddingHorizontal: 24, paddingBottom: 32, gap: 28 }}>
+              <View style={{ paddingTop: 40, paddingHorizontal: 24, paddingBottom: 32, gap: 28, width: '100%', maxWidth: 520, alignSelf: 'center' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <View style={{ width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.scheme === 'dark' ? '#1E6B47' : colors.accent, alignItems: 'center', justifyContent: 'center' }}>
                     <Sprout size={20} color="#FFFFFF" />
@@ -28,8 +28,8 @@ export default function AuthLayout({ title, subtitle, children }) {
               </View>
             </SafeAreaView>
           </View>
-          <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-            <View style={{ flex: 1, paddingTop: 28, paddingHorizontal: 24, paddingBottom: 24, gap: 16 }}>{children}</View>
+          <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
+            <View style={{ flex: 1, paddingTop: 28, paddingHorizontal: 24, paddingBottom: 24, gap: 16, width: '100%', maxWidth: 520, alignSelf: 'center' }}>{children}</View>
           </SafeAreaView>
         </ScrollView>
       </KeyboardAvoidingView>

@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import { ArrowLeft, Ellipsis, Pencil, Trash2 } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
+import { WIDE_WIDTH } from '../../utils/Responsive';
 import AppText from '../../components/ui/AppText';
 import { Badge, EmptyState, IconButton, SegmentedControl } from '../../components/ui/Controls';
 import { Screen } from '../../components/ui/Layout';
@@ -74,7 +75,7 @@ export default function ProjectDetailScreen({ route, navigation }) {
   };
 
   return (
-    <Screen>
+    <Screen maxWidth={WIDE_WIDTH}>
       <View style={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Back to projects" onPress={() => navigation.goBack()} style={{ width: 44, height: 44, marginLeft: -10, alignItems: 'center', justifyContent: 'center' }}>

@@ -3,17 +3,36 @@ import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Plus } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
+import { READABLE_WIDTH } from '../../utils/Responsive';
 import AppText from './AppText';
 import { Button } from './Controls';
 import Sheet from './Sheet';
 import { TextField } from './Fields';
 
-export function Screen({ children, background, edges = ['top'] }) {
+export function Screen({ children, background, edges = ['top'], maxWidth = READABLE_WIDTH }) {
   const { colors } = useTheme();
+  const sides = [...new Set([...edges, 'left', 'right'])];
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: background || colors.bg }}>
-      {children}
+    <SafeAreaView edges={sides} style={{ flex: 1, backgroundColor: background || colors.bg }}>
+      {maxWidth ? <View style={{ flex: 1, width: '100%', maxWidth, alignSelf: 'center' }}>{children}</View> : children}
     </SafeAreaView>
+  );
+}
+
+export function Grid({ columns = 1, gap = 16, children }) {
+  const items = React.Children.toArray(children).filter(Boolean);
+  if (columns <= 1) return <>{items}</>;
+  const rows = [];
+  for (let i = 0; i < items.length; i += columns) rows.push(items.slice(i, i + columns));
+  return (
+    <View style={{ gap }}>
+      {rows.map((row, r) => (
+        <View key={r} style={{ flexDirection: 'row', gap }}>
+          {row.map((item, c) => <View key={item.key ?? c} style={{ flex: 1, minWidth: 0 }}>{item}</View>)}
+          {Array.from({ length: columns - row.length }, (_, k) => <View key={`pad-${k}`} style={{ flex: 1 }} />)}
+        </View>
+      ))}
+    </View>
   );
 }
 

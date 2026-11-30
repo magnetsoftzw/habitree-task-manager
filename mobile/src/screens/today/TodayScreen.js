@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import { Archive, Bell, Calendar, Check, Clock, ExternalLink, Play, Plus, Trash2 } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
+import { WIDE_WIDTH, useLayout } from '../../utils/Responsive';
 import { radius } from '../../theme/Tokens';
 import AppText from '../../components/ui/AppText';
 import { Button, Card, Chip, DashedButton, EmptyState, ProgressBar } from '../../components/ui/Controls';
@@ -114,6 +115,7 @@ function PlanRow({ entry, state, upNext, onAction, onOpen }) {
 }
 
 export default function TodayScreen({ navigation }) {
+  const { wide } = useLayout();
   const dispatch = useDispatch();
   const { colors } = useTheme();
   const { show } = useToast();
@@ -220,8 +222,18 @@ export default function TodayScreen({ navigation }) {
     },
   ] : [];
 
+  const schedule = (
+    <ScheduleCard
+      date={date}
+      entries={entries || []}
+      nowMinutes={nowMins}
+      onAddTask={(time) => { setPlanTime(time); setPlanOpen(true); }}
+      onOpenEntry={setMenuEntry}
+    />
+  );
+
   return (
-    <Screen>
+    <Screen maxWidth={WIDE_WIDTH}>
       <PageHeader overline={fullDate(now)} title={greeting(now)}>
         <Pressable
           accessibilityRole="button"
@@ -251,6 +263,8 @@ export default function TodayScreen({ navigation }) {
       </PageHeader>
 
       <ScrollBody refreshing={loading} onRefresh={load}>
+        <View style={wide ? { flexDirection: 'row', gap: 20, alignItems: 'flex-start' } : { gap: 16 }}>
+        <View style={wide ? { flex: 1, minWidth: 0, gap: 16 } : { gap: 16 }}>
         <FocusCard onPickTask={() => setPickFocus(true)} />
 
         <View accessibilityLabel="Today at a glance" style={{ flexDirection: 'row', gap: 10 }}>
@@ -265,6 +279,9 @@ export default function TodayScreen({ navigation }) {
           </Stat>
         </View>
 
+        {wide && schedule}
+        </View>
+        <View style={wide ? { flex: 1, minWidth: 0, gap: 16 } : { gap: 16 }}>
         <View style={{ gap: 10 }}>
           <SectionTitle title="Today's plan" right={rows.length ? `${rows.length} block${rows.length === 1 ? '' : 's'} · ${doneCount} done` : 'No blocks yet'} />
           {rows.length > 0 ? rows.map(({ entry, state }) => (
@@ -297,13 +314,7 @@ export default function TodayScreen({ navigation }) {
           <DashedButton label="Add to today" icon={Plus} onPress={() => setPlanOpen(true)} />
         </View>
 
-        <ScheduleCard
-          date={date}
-          entries={entries || []}
-          nowMinutes={nowMins}
-          onAddTask={(time) => { setPlanTime(time); setPlanOpen(true); }}
-          onOpenEntry={setMenuEntry}
-        />
+        {!wide && schedule}
 
         <Card style={{ gap: 12 }}>
           <AppText variant="title" accessibilityRole="header" style={{ fontFamily: 'Inter_700Bold' }}>Recent activity</AppText>
@@ -325,6 +336,8 @@ export default function TodayScreen({ navigation }) {
             );
           })}
         </Card>
+        </View>
+        </View>
       </ScrollBody>
 
       <PlanSheet visible={planOpen} onClose={() => { setPlanOpen(false); setPlanTime(null); }} date={date} presetTime={planTime} />

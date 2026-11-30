@@ -4,10 +4,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import { ChevronRight, Plus, Search, X } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
+import { WIDE_WIDTH, useLayout } from '../../utils/Responsive';
 import { radius } from '../../theme/Tokens';
 import AppText from '../../components/ui/AppText';
 import { Badge, Button, Card, EmptyState, IconButton, ProgressBar } from '../../components/ui/Controls';
-import { PageHeader, Screen, ScrollBody } from '../../components/ui/Layout';
+import { PageHeader, Screen, Grid, ScrollBody } from '../../components/ui/Layout';
 import Sheet from '../../components/ui/Sheet';
 import { TextField } from '../../components/ui/Fields';
 import { useToast } from '../../components/ui/Toast';
@@ -31,6 +32,7 @@ function CountTile({ label, value, onPress, accessibilityLabel }) {
 }
 
 export default function ProjectsScreen({ navigation }) {
+  const { columns } = useLayout();
   const dispatch = useDispatch();
   const { colors } = useTheme();
   const { items, loading, loaded, error } = useSelector((s) => s.projects);
@@ -48,7 +50,7 @@ export default function ProjectsScreen({ navigation }) {
   const open = (project, view) => navigation.navigate('ProjectDetail', { projectId: project._id, view: view || lastViews[project._id] || 'board' });
 
   return (
-    <Screen>
+    <Screen maxWidth={WIDE_WIDTH}>
       <PageHeader overline={`${items.length} project${items.length === 1 ? '' : 's'}`} title="Projects">
         {items.length > 0 && <IconButton icon={searching ? X : Search} label={searching ? 'Close search' : 'Search projects'} onPress={() => { setSearching(!searching); setQuery(''); }} />}
         <IconButton icon={Plus} label="New project" variant="accent" onPress={() => setEditing({})} />
@@ -66,6 +68,7 @@ export default function ProjectsScreen({ navigation }) {
         {loaded && items.length > 0 && visible.length === 0 && (
           <EmptyState title={`No projects match "${query.trim()}"`} body="Try a different name or tech." action="Clear search" actionVariant="secondary" onAction={() => setQuery('')} />
         )}
+        <Grid columns={columns}>
         {visible.map((p) => {
           const color = projectColor(p);
           return (
@@ -111,6 +114,7 @@ export default function ProjectsScreen({ navigation }) {
             </Card>
           );
         })}
+        </Grid>
       </ScrollBody>
       <ProjectFormSheet project={editing} onClose={() => setEditing(null)} onCreated={(p) => open(p, 'board')} />
     </Screen>

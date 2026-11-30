@@ -7,14 +7,24 @@ import AppText from '../ui/AppText';
 
 const ICONS = { Today: LayoutDashboard, Tasks: ListChecks, Projects: Folder, Roadmaps: Route, Insights: ChartNoAxesColumn };
 
-export default function TabBar({ state, navigation }) {
+export default function TabBar({ state, navigation, vertical }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
     <View
       accessibilityRole="tablist"
-      style={{
+      style={vertical ? {
+        width: 88 + insets.left,
+        backgroundColor: colors.surface,
+        borderRightWidth: 1,
+        borderRightColor: colors.border,
+        paddingLeft: insets.left + 8,
+        paddingRight: 8,
+        paddingTop: insets.top + 16,
+        paddingBottom: Math.max(insets.bottom, 12),
+        gap: 4,
+      } : {
         flexDirection: 'row',
         backgroundColor: colors.surface,
         borderTopWidth: 1,
@@ -42,7 +52,11 @@ export default function TabBar({ state, navigation }) {
             accessibilityState={{ selected: focused }}
             accessibilityLabel={route.name}
             onPress={onPress}
-            style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 12 }}
+            style={{
+              ...(vertical ? { minHeight: 64, paddingVertical: 8 } : { flex: 1, minHeight: 52 }),
+              alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 12,
+              backgroundColor: vertical && focused ? colors.accentSoft : 'transparent',
+            }}
           >
             <Icon size={22} color={color} strokeWidth={2} />
             <AppText variant="tinyStrong" color={color}>{route.name}</AppText>

@@ -4,10 +4,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import { Info, Pencil, Plus, Trash2 } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
+import { WIDE_WIDTH, useLayout } from '../../utils/Responsive';
 import { radius } from '../../theme/Tokens';
 import AppText from '../../components/ui/AppText';
 import { Button, Card, DashedButton, EmptyState, IconButton, ProgressBar } from '../../components/ui/Controls';
-import { PageHeader, PromptSheet, Screen, ScrollBody } from '../../components/ui/Layout';
+import { PageHeader, PromptSheet, Screen, Grid, ScrollBody } from '../../components/ui/Layout';
 import { OptionSheet } from '../../components/ui/Sheet';
 import { useToast } from '../../components/ui/Toast';
 import DotGrid from '../../components/roadmaps/DotGrid';
@@ -72,6 +73,7 @@ function RoadmapCard({ roadmap, onOpen, onMenu }) {
 }
 
 export default function RoadmapsScreen({ navigation }) {
+  const { columns } = useLayout();
   const dispatch = useDispatch();
   const { show } = useToast();
   const { items, loading, loaded, error } = useSelector((s) => s.roadmaps);
@@ -85,13 +87,15 @@ export default function RoadmapsScreen({ navigation }) {
   const open = (r) => navigation.navigate('RoadmapEditor', { roadmapId: r._id });
 
   return (
-    <Screen>
+    <Screen maxWidth={WIDE_WIDTH}>
       <PageHeader overline="Learning paths" title="Roadmaps">
         <IconButton icon={Plus} label="New roadmap" variant="accent" onPress={() => setCreating(true)} />
       </PageHeader>
       <ScrollBody refreshing={loading && loaded} onRefresh={load}>
         {error && !loaded && <EmptyState title="Couldn't load your roadmaps" body={error} action="Try again" onAction={load} />}
-        {items.map((r) => <RoadmapCard key={r._id} roadmap={r} onOpen={() => open(r)} onMenu={() => setMenu(r)} />)}
+        <Grid columns={columns}>
+          {items.map((r) => <RoadmapCard key={r._id} roadmap={r} onOpen={() => open(r)} onMenu={() => setMenu(r)} />)}
+        </Grid>
         {loaded && (
           <DashedButton label="New roadmap" sublabel="Start from a skill you want to learn" minHeight={120} onPress={() => setCreating(true)} style={{ borderRadius: radius.card }} />
         )}

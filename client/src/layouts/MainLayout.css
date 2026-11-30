@@ -5,6 +5,10 @@
     background: var(--bg);
 }
 
+.app-shell.is-collapsed {
+    grid-template-columns: 72px minmax(0, 1fr);
+}
+
 .app-main {
     min-width: 0;
 }
@@ -14,7 +18,8 @@
 }
 
 @media (max-width: 792px) {
-    .app-shell {
+    .app-shell,
+    .app-shell.is-collapsed {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto 1fr;
     }

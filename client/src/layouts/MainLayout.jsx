@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { logout } from '../store/slices/authSlice';
@@ -10,6 +10,16 @@ import { syncSessions } from '../store/slices/sessionSlice';
 import Sidebar from '../components/layout/Sidebar';
 import './MainLayout.css';
 
+const COLLAPSE_KEY = 'habitree:sidebarCollapsed';
+
+const readCollapsed = () => {
+    try {
+        return localStorage.getItem(COLLAPSE_KEY) === '1';
+    } catch {
+        return false;
+    }
+};
+
 const REDESIGNED_ROUTES = [/^\/dashboard$/, /^\/tasks$/, /^\/tasks\/[^/]+$/, /^\/projects$/, /^\/projects\/[^/]+$/, /^\/roadmaps$/, /^\/roadmaps\/[^/]+$/, /^\/calendar$/, /^\/analytics$/, /^\/settings$/];
 
 const MainLayout = () => {
@@ -17,6 +27,16 @@ const MainLayout = () => {
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const isLegacy = !REDESIGNED_ROUTES.some((re) => re.test(pathname));
+
+    const [collapsed, setCollapsed] = useState(readCollapsed);
+    const toggleCollapsed = () => setCollapsed((v) => {
+        try {
+            localStorage.setItem(COLLAPSE_KEY, v ? '0' : '1');
+        } catch {
+            /* storage unavailable */
+        }
+        return !v;
+    });
 
     const { profile } = useSelector((state) => state.user);
     const projects = useSelector((state) => state.projects.items);
@@ -46,8 +66,15 @@ const MainLayout = () => {
     };
 
     return (
-        <div className="app-shell">
-            <Sidebar user={profile} counts={counts} projects={projects || []} onLogout={handleLogout} />
+        <div className={`app-shell ${collapsed ? 'is-collapsed' : ''}`}>
+            <Sidebar
+                user={profile}
+                counts={counts}
+                projects={projects || []}
+                onLogout={handleLogout}
+                collapsed={collapsed}
+                onToggleCollapse={toggleCollapsed}
+            />
             <main className={`app-main ${isLegacy ? 'is-legacy' : ''}`} id="main">
                 <Outlet />
             </main>

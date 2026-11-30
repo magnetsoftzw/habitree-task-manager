@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -10,6 +10,9 @@ import { IconButton } from './Controls';
 export default function Sheet({ visible, onClose, title, subtitle, children, footer, scroll = true, maxHeight = '88%' }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const landscape = width > height;
+  const sheetWidth = width >= 600 ? Math.min(600, width - 48) : null;
   const slide = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -29,7 +32,9 @@ export default function Sheet({ visible, onClose, title, subtitle, children, foo
         <Animated.View
           accessibilityViewIsModal
           style={{
-            maxHeight,
+            maxHeight: landscape ? '94%' : maxHeight,
+            width: sheetWidth || '100%',
+            alignSelf: 'center',
             backgroundColor: colors.surface,
             borderTopLeftRadius: radius.sheet,
             borderTopRightRadius: radius.sheet,

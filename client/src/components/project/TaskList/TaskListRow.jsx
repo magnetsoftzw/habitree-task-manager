@@ -162,11 +162,12 @@ const TaskListRow = ({
                                 <span className="tl-sub-count muted" aria-label="No subtasks">—</span>
                             )}
                         </div>
-                        <span><StatusPill status={task.status} /></span>
+                        <span className="tl-cell-status"><StatusPill status={task.status} /></span>
                         <span className={`tl-due ${done ? 'is-done' : ''} ${overdue ? 'is-overdue' : ''}`}>
                             {task.dueDate ? formatDueDate(task.dueDate) : <span className="muted">No date</span>}
                             {overdue && <span className="sr-only"> (overdue)</span>}
                         </span>
+                        <span className="tl-cell-menu">
                         <Menu
                             label={`More actions for ${task.title}`}
                             items={[
@@ -179,6 +180,7 @@ const TaskListRow = ({
                                 { label: 'Delete', icon: <Trash2 size={16} />, danger: true, onSelect: onDelete },
                             ]}
                         />
+                        </span>
                     </div>
 
                     {allSubsDone && (
